@@ -89,7 +89,11 @@ function simulateDigraph(m, ruleMode) {
     cycleLengths[c] = cycles[c].length;
   }
 
-  const allHamiltonian = cycleLengths.every(len => len === total);
+  // Hamiltoniano: m³ passos, volta à origem e os 3 ciclos não repetem arcos
+  const allHamiltonian = usedArcs.size === 3 * total && cycles.every(path => {
+    const last = path[path.length - 1];
+    return path.length === total && last.ni === 0 && last.nj === 0 && last.nk === 0;
+  });
   return {
     m,
     total,
