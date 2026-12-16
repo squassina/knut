@@ -34,11 +34,9 @@ int main(int ac,char**av){
   m=atoi(av[1]); n=m*m*m; rs^=atoll(av[2])*2654435761ULL;
   for(int i=0;i<m;i++)for(int j=0;j<m;j++)for(int k=0;k<m;k++){int v=(i*m+j)*m+k;
     nb[v][0]=(((i+1)%m)*m+j)*m+k; nb[v][1]=(i*m+(j+1)%m)*m+k; nb[v][2]=(i*m+j)*m+(k+1)%m;
-    pr[v][0]=(((i+m-1)%m)*m+j)*m+k; pr[v][1]=(i*m+(j+m-1)%m)*m+k; pr[v][2]=(i*m+j)*m+(k+m-1)%m;
-    int s=(i+j+k)%m; const char*d= s==0?(j==m-1?"012":"210"): s==m-1?(i==0?"210":"120"):(i==m-1?"201":"102");
-    for(int c=0;c<3;c++) sg[v][c]=d[c]-'0'; }
+    pr[v][0]=(((i+m-1)%m)*m+j)*m+k; pr[v][1]=(i*m+(j+m-1)%m)*m+k; pr[v][2]=(i*m+j)*m+(k+m-1)%m; }
   // random 1-factorization: random perfect matching (color 0), rest 2-factor colored alternately
-  for(int tries=0;;tries++){
+  for(;;){
     static int matchIn[512],matchOut[512],ord[512];
     for(int v=0;v<n;v++){matchIn[v]=-1;matchOut[v]=-1;ord[v]=v;}
     for(int v=n-1;v>0;v--){int r=xr()%(v+1),z=ord[v];ord[v]=ord[r];ord[r]=z;}
