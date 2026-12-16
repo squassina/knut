@@ -30,14 +30,12 @@ const fiberCanvas = document.getElementById("fiber-canvas");
 const lengthCanvas = document.getElementById("chart-lengths");
 const fibersChartCanvas = document.getElementById("chart-fibers");
 
-function recomputeSimulation(resetStepToEnd = true) {
+function recomputeSimulation() {
   state.simData = simulateDigraph(state.m, state.rule);
   const maxSteps = state.simData.total;
   sliderStep.max = maxSteps;
-  if (resetStepToEnd || state.step > maxSteps) {
-    state.step = maxSteps;
-    sliderStep.value = maxSteps;
-  }
+  state.step = maxSteps;
+  sliderStep.value = maxSteps;
   // Old hover belongs to the previous m or rule
   state.hoveredNode = null;
   document.getElementById("inspector-content").textContent = INSPECTOR_HINT;
@@ -54,7 +52,7 @@ function updateAuditPanel() {
     statusEl.textContent = "100% Hamiltoniano (3 × m³)";
     statusEl.className = "status-badge ok";
   } else {
-    statusEl.textContent = "Quebra em Subciclos (< m³)";
+    statusEl.textContent = "Não Hamiltoniano";
     statusEl.className = "status-badge fail";
   }
 
@@ -265,12 +263,12 @@ function renderAll() {
 // Eventos
 selectM.addEventListener("change", () => {
   state.m = Number(selectM.value);
-  recomputeSimulation(true);
+  recomputeSimulation();
 });
 
 selectRule.addEventListener("change", () => {
   state.rule = selectRule.value;
-  recomputeSimulation(true);
+  recomputeSimulation();
 });
 
 selectCycle.addEventListener("change", () => {
@@ -385,4 +383,4 @@ document.querySelectorAll(".tab-btn").forEach(btn => {
 });
 
 // Inicialização
-recomputeSimulation(true);
+recomputeSimulation();

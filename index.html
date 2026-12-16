@@ -203,7 +203,7 @@ for (c = 0; c &lt; 3; c++) {
         </div>
         <ul>
           <li><strong>Pontos Fixos na Diagonal $(x, x, x)$:</strong> Na diagonal principal (e especialmente quando $3 \mid m$, onde há três pontos fixos $(0,0,0)$, $(m/3, m/3, m/3)$ e $(2m/3, 2m/3, 2m/3)$ na fibra $s = 0$), a única permutação estritamente equivariante sob $R$ é $\sigma = (0, 1, 2)$.</li>
-          <li><strong>Colisões em Órbitas de Tamanho 3:</strong> Forçar $\sigma(i,j,k) \in S_3$ junto com equivariância completa super-restringe as transições no hiperplano $s = m - 1$, fazendo com que regras locais se fragmentem em múltiplos subciclos disjuntos e parem antes de atingir $m^3$ passos (como observado na tentativa ingênua).</li>
+          <li><strong>Colisões em Órbitas de Tamanho 3:</strong> Forçar $\sigma(i,j,k) \in S_3$ junto com equivariância completa super-restringe as transições no hiperplano $s = m - 1$, fazendo com que regras locais se fragmentem em subciclos ou deixem de ser decomposições válidas. Na tentativa ingênua, dois vértices apontam para o mesmo vizinho na mesma cor, e alguns percursos entram em laço sem voltar à origem antes de $m^3$ passos.</li>
         </ul>
 
         <h3>Solução Ótima de Simetria: Invariância Parcial ($C_2$)</h3>
