@@ -403,3 +403,8 @@ pre {
   color: var(--muted);
   font-size: 0.85rem;
 }
+
+/* Default link blue is unreadable on the dark background */
+a {
+  color: var(--c0);
+}
