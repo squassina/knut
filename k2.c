@@ -30,6 +30,7 @@ void kempe(int u0,int a,int b){ cl=0; int u=u0;
       u=nu; }while(u!=u0);
   for(int t=0;t<cl;t++){int*p=sg[chain[t]]; int z=p[a];p[a]=p[b];p[b]=z;} }
 int main(int ac,char**av){
+  if(ac<3||atoi(av[1])<3||atoi(av[1])>8){fprintf(stderr,"uso: ./k2 <m 3..8> <semente>\n");return 1;}
   m=atoi(av[1]); n=m*m*m; rs^=atoll(av[2])*2654435761ULL;
   for(int i=0;i<m;i++)for(int j=0;j<m;j++)for(int k=0;k<m;k++){int v=(i*m+j)*m+k;
     nb[v][0]=(((i+1)%m)*m+j)*m+k; nb[v][1]=(i*m+(j+1)%m)*m+k; nb[v][2]=(i*m+j)*m+(k+1)%m;
