@@ -37,6 +37,9 @@ function recomputeSimulation(resetStepToEnd = true) {
     state.step = maxSteps;
     sliderStep.value = maxSteps;
   }
+  // Old hover belongs to the previous m or rule
+  state.hoveredNode = null;
+  document.getElementById("inspector-content").textContent = "Passe o mouse ou clique em um vértice na grade de fibras.";
   updateAuditPanel();
   renderAll();
 }
