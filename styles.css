@@ -172,6 +172,15 @@ input[type="range"] {
   cursor: pointer;
 }
 
+.control-group .loop-toggle {
+  margin-top: 10px;
+  cursor: pointer;
+}
+
+.loop-toggle input {
+  accent-color: var(--c0);
+}
+
 .btn-row {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;

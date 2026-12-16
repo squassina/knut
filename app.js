@@ -25,6 +25,7 @@ const INSPECTOR_HINT = "Passe o mouse ou clique em um vértice na grade de fibra
 const btnPlay = document.getElementById("btn-play");
 const btnReset = document.getElementById("btn-reset");
 const btnEnd = document.getElementById("btn-end");
+const chkLoop = document.getElementById("chk-loop");
 
 const fiberCanvas = document.getElementById("fiber-canvas");
 const lengthCanvas = document.getElementById("chart-lengths");
@@ -303,6 +304,8 @@ btnPlay.addEventListener("click", () => {
       lastTime = ts;
       if (state.step < state.simData.total) {
         setStep(state.step + 1);
+      } else if (chkLoop.checked) {
+        setStep(1);
       } else {
         state.playing = false;
         btnPlay.textContent = "Animar";
