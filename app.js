@@ -21,6 +21,7 @@ const selectRule = document.getElementById("select-rule");
 const selectCycle = document.getElementById("select-cycle");
 const sliderStep = document.getElementById("slider-step");
 const stepLabel = document.getElementById("step-label");
+const INSPECTOR_HINT = "Passe o mouse ou clique em um vértice na grade de fibras.";
 const btnPlay = document.getElementById("btn-play");
 const btnReset = document.getElementById("btn-reset");
 const btnEnd = document.getElementById("btn-end");
@@ -39,7 +40,7 @@ function recomputeSimulation(resetStepToEnd = true) {
   }
   // Old hover belongs to the previous m or rule
   state.hoveredNode = null;
-  document.getElementById("inspector-content").textContent = "Passe o mouse ou clique em um vértice na grade de fibras.";
+  document.getElementById("inspector-content").textContent = INSPECTOR_HINT;
   updateAuditPanel();
   renderAll();
 }
@@ -277,11 +278,14 @@ selectCycle.addEventListener("change", () => {
   renderFiberGraph();
 });
 
-sliderStep.addEventListener("input", () => {
-  state.step = Number(sliderStep.value);
-  stepLabel.textContent = `${state.step} / ${state.simData.total}`;
+function setStep(n) {
+  state.step = n;
+  sliderStep.value = n;
+  stepLabel.textContent = `${n} / ${state.simData.total}`;
   renderFiberGraph();
-});
+}
+
+sliderStep.addEventListener("input", () => setStep(Number(sliderStep.value)));
 
 btnPlay.addEventListener("click", () => {
   if (state.playing) {
@@ -300,10 +304,7 @@ btnPlay.addEventListener("click", () => {
     if (ts - lastTime > 45) {
       lastTime = ts;
       if (state.step < state.simData.total) {
-        state.step++;
-        sliderStep.value = state.step;
-        stepLabel.textContent = `${state.step} / ${state.simData.total}`;
-        renderFiberGraph();
+        setStep(state.step + 1);
       } else {
         state.playing = false;
         btnPlay.textContent = "Animar";
@@ -318,19 +319,13 @@ btnPlay.addEventListener("click", () => {
 btnReset.addEventListener("click", () => {
   state.playing = false;
   btnPlay.textContent = "Animar";
-  state.step = 1;
-  sliderStep.value = 1;
-  stepLabel.textContent = `1 / ${state.simData.total}`;
-  renderFiberGraph();
+  setStep(1);
 });
 
 btnEnd.addEventListener("click", () => {
   state.playing = false;
   btnPlay.textContent = "Animar";
-  state.step = state.simData.total;
-  sliderStep.value = state.step;
-  stepLabel.textContent = `${state.step} / ${state.simData.total}`;
-  renderFiberGraph();
+  setStep(state.simData.total);
 });
 
 function inspectAt(e) {
@@ -366,7 +361,7 @@ function inspectAt(e) {
         • Ciclo 2 → <code>${axisNames[perm[2]]}</code>
       `;
     } else {
-      info.textContent = "Passe o mouse ou clique em um vértice na grade de fibras.";
+      info.textContent = INSPECTOR_HINT;
     }
     renderFiberGraph();
   }
@@ -378,9 +373,13 @@ fiberCanvas.addEventListener("pointerdown", inspectAt);
 // Navegação por Abas
 document.querySelectorAll(".tab-btn").forEach(btn => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.classList.remove("active");
+      b.setAttribute("aria-selected", "false");
+    });
     document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
     btn.classList.add("active");
+    btn.setAttribute("aria-selected", "true");
     document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
   });
 });

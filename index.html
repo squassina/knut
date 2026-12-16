@@ -23,10 +23,10 @@
         exploração de simetrias ($C_3$ vs. $C_2$), obstruções de paridade e simulador auditado em tempo real.
       </p>
       <nav class="nav-tabs" role="tablist">
-        <button class="tab-btn active" data-tab="simulador">Simulador &amp; Gráficos</button>
-        <button class="tab-btn" data-tab="analise">1. Análise &amp; Validação</button>
-        <button class="tab-btn" data-tab="simetria">2. Simetria C₃ vs. C₂</button>
-        <button class="tab-btn" data-tab="paridade">3. Caso Par &amp; Revisão</button>
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="simulador">Simulador &amp; Gráficos</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="analise">1. Análise &amp; Validação</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="simetria">2. Simetria C₃ vs. C₂</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="paridade">3. Caso Par &amp; Revisão</button>
       </nav>
     </div>
   </header>
@@ -89,7 +89,7 @@
 
           <div class="inspector-box" id="inspector-box">
             <h3>Inspetor de Vértice (Hover / Clique)</h3>
-            <p id="inspector-content" class="muted">Passe o mouse ou clique em um vértice na grade de fibras.</p>
+            <p id="inspector-content" class="muted"></p>
           </div>
         </aside>
 
