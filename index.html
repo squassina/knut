@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claude's Cycles — Análise, Validação e Simulador Interativo</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" integrity="sha384-KKWa9jJ1MZvssLeOoXG6FiOAZfAgmzsIIfw8BXwI9+kYm0lPCbC6yTQPBC00F1/L" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="badge">Análise Matemática &amp; Simulação Interativa</div>
+      <h1>Claude's Cycles — Donald E. Knuth (2026)</h1>
+      <p class="subtitle">
+        Validação da decomposição hamiltoniana no dígrafo de Cayley sobre $\mathbb{Z}_m^3$,
+        exploração de simetrias ($C_3$ vs. $C_2$), obstruções de paridade e simulador auditado em tempo real.
+      </p>
+      <nav class="nav-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="simulador">Simulador &amp; Gráficos</button>
+        <button class="tab-btn" data-tab="analise">1. Análise &amp; Validação</button>
+        <button class="tab-btn" data-tab="simetria">2. Simetria C₃ vs. C₂</button>
+        <button class="tab-btn" data-tab="paridade">3. Caso Par &amp; Revisão</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: SIMULADOR INTERATIVO -->
+    <section id="tab-simulador" class="tab-panel active">
+      <div class="sim-layout">
+        <aside class="controls-card">
+          <h2>Controles da Simulação</h2>
+
+          <div class="control-group">
+            <label for="select-m">Módulo $m$ ($m^3$ vértices)</label>
+            <select id="select-m">
+              <option value="3">m = 3 (27 vértices · 81 arcos · Ímpar)</option>
+              <option value="4" selected>m = 4 (64 vértices · 192 arcos · Par)</option>
+              <option value="5">m = 5 (125 vértices · 375 arcos · Ímpar)</option>
+              <option value="6">m = 6 (216 vértices · 648 arcos · Par)</option>
+              <option value="7">m = 7 (343 vértices · 1029 arcos · Ímpar)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="select-rule">Regra de Roteamento $\sigma(i,j,k)$</label>
+            <select id="select-rule">
+              <option value="validated" selected>Validada (Knuth para ímpar · tabela verificada para par)</option>
+              <option value="knuth">Original de Knuth / Claude (Assimétrica)</option>
+              <option value="c3_naive">Tentativa Simétrica C₃ Ingênua (Obstruída)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="select-cycle">Ciclo Destacado</label>
+            <select id="select-cycle">
+              <option value="all" selected>Todos os 3 Ciclos (c = 0, 1, 2)</option>
+              <option value="0">Ciclo 0 (c = 0 · Azul)</option>
+              <option value="1">Ciclo 1 (c = 1 · Esmeralda)</option>
+              <option value="2">Ciclo 2 (c = 2 · Âmbar)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <div class="label-row">
+              <label for="slider-step">Passo do Percurso $t$</label>
+              <span id="step-label" class="mono-pill">64 / 64</span>
+            </div>
+            <input type="range" id="slider-step" min="1" max="64" value="64" />
+            <div class="btn-row">
+              <button id="btn-play" class="btn primary">Animar</button>
+              <button id="btn-reset" class="btn secondary">Reiniciar</button>
+              <button id="btn-end" class="btn secondary">Fim ($m^3$)</button>
+            </div>
+          </div>
+
+          <div class="audit-box" id="audit-box">
+            <h3>Auditoria Algébrica</h3>
+            <div id="audit-status" class="status-badge ok">100% Hamiltoniano</div>
+            <ul class="audit-list" id="audit-list"></ul>
+          </div>
+
+          <div class="inspector-box" id="inspector-box">
+            <h3>Inspetor de Vértice (Hover / Clique)</h3>
+            <p id="inspector-content" class="muted">Passe o mouse ou clique em um vértice na grade de fibras.</p>
+          </div>
+        </aside>
+
+        <div class="visuals-column">
+          <div class="canvas-card">
+            <div class="card-header">
+              <div>
+                <h3>Projeção em Camadas de Fibras $s = (i + j + k) \bmod m$</h3>
+                <p class="card-sub">Cada coluna representa uma fibra $s \in [0, m-1]$; células representam $(i, j)$ com $k = (s - i - j) \bmod m$.</p>
+              </div>
+              <div class="legend">
+                <span><i class="dot c0"></i>Ciclo 0</span>
+                <span><i class="dot c1"></i>Ciclo 1</span>
+                <span><i class="dot c2"></i>Ciclo 2</span>
+              </div>
+            </div>
+            <canvas id="fiber-canvas" width="840" height="440"></canvas>
+          </div>
+
+          <div class="charts-grid">
+            <div class="canvas-card">
+              <div class="card-header">
+                <div>
+                  <h3>Gráfico 1: Comprimento dos Ciclos vs. Meta $m^3$</h3>
+                  <p class="card-sub">Verifica se cada ciclo atinge $m^3$ vértices sem fechamento prematuro.</p>
+                </div>
+              </div>
+              <canvas id="chart-lengths" width="400" height="240"></canvas>
+            </div>
+
+            <div class="canvas-card">
+              <div class="card-header">
+                <div>
+                  <h3>Gráfico 2: Distribuição de Visitas por Fibra $s$</h3>
+                  <p class="card-sub">Idealmente cada ciclo visita exatamente $m^2$ vértices em cada fibra.</p>
+                </div>
+              </div>
+              <canvas id="chart-fibers" width="400" height="240"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ANÁLISE & VALIDAÇÃO -->
+    <section id="tab-analise" class="tab-panel">
+      <article class="prose-card">
+        <h2>Análise e Validação do Artigo "Claude's Cycles"</h2>
+        <p>
+          O artigo <strong>"Claude's Cycles"</strong>, escrito por <strong>Donald E. Knuth</strong> (28 de fevereiro de 2026; revisado em 14 de abril de 2026),
+          relata como o modelo Claude Opus 4.6, guiado por Filip Stappers, resolveu para todos os valores ímpares de $m &gt; 2$ um problema em aberto proposto por Knuth
+          para um volume futuro de <em>The Art of Computer Programming</em>.
+        </p>
+
+        <h3>1. Síntese e Estrutura</h3>
+        <ul>
+          <li><strong>O Problema:</strong> Dado um dígrafo de Cayley sobre $\mathbb{Z}_m^3$ com $m^3$ vértices $ijk$ ($0 \le i, j, k &lt; m$) e três arcos de saída por vértice — incrementando $i$, $j$ ou $k$ módulo $m$ —, encontrar uma decomposição geral dos $3m^3$ arcos em <strong>três ciclos hamiltonianos direcionados</strong> disjuntos em arcos para todo $m &gt; 2$.</li>
+          <li><strong>Metodologia de Descoberta:</strong> 31 explorações iterativas partindo de buscas ingênuas (DFS), códigos de Gray modulares $m$-ários e <strong>decomposição em fibras</strong> $s = (i + j + k) \bmod m$, até chegar a uma regra determinística baseada apenas nas condições de fronteira de $s$, $i$ e $j$ ($0$ ou $m-1$).</li>
+          <li><strong>Formalização de Knuth:</strong> Knuth traduz o código Python para C, demonstra formalmente que os três ciclos gerados têm comprimento $m^3$ para todo $m$ ímpar, define a classe das decomposições <strong>"Claude-like"</strong> e prova por cobertura exata (<em>exact cover</em>) que existem exatamente <strong>760 decomposições</strong> desse tipo válidas para todos os $m$ ímpares.</li>
+        </ul>
+
+        <h3>2. Validação Matemática e Algorítmica</h3>
+        <div class="callout success">
+          <strong>Veredito:</strong> Tanto a solução algorítmica quanto as demonstrações matemáticas de Knuth estão corretas para todo $m$ ímpar ($m &gt; 2$).
+        </div>
+        <ul>
+          <li><strong>Disjunção de Arcos Garantida:</strong> A função de permutação <code>d</code> atribuída a cada vértice $(i, j, k)$ é sempre uma permutação válida de <code>{"0", "1", "2"}</code> (<code>"012"</code>, <code>"210"</code>, <code>"120"</code>, <code>"201"</code>, <code>"102"</code>). Cada vértice tem grau de entrada $1$ e grau de saída $1$ em cada subgrafo $c \in \{0, 1, 2\}$.</li>
+          <li><strong>Dependência Crítica da Paridade de $m$:</strong> Nas transições entre a fibra $s = 0$ e $s = m - 1$, o avanço das coordenadas provoca deslocamentos de passo $2 \pmod m$. Como $\gcd(2, m) = 1$ apenas quando $m$ é ímpar, o percurso visita todas as classes de congruência antes de retornar à origem. Se $m$ for par, os ciclos se quebram em componentes desconexos.</li>
+          <li><strong>Detalhe de Implementação em C:</strong> Knuth usa <code>printf("%x%x%x ", i, j, k);</code>, o que funciona para $m \le 16$, mas concatena dígitos sem separador para $m &gt; 16$. Trata-se apenas de simplificação tipográfica.</li>
+        </ul>
+
+        <pre><code>// Código C simplificado apresentado por Donald E. Knuth (p. 2)
+for (c = 0; c &lt; 3; c++) {
+  for (t = i = j = k = 0; ; t++) {
+    printf("%x%x%x ", i, j, k);
+    if (t == m*m*m) break;
+    s = (i + j + k) % m;
+    if (s == 0)        d = (j == m-1 ? "012" : "210");
+    else if (s == m-1) d = (i == 0   ? "210" : "120");
+    else               d = (i == m-1 ? "201" : "102");
+    switch (d[c]) {
+      case '0': i = (i + 1) % m; break;
+      case '1': j = (j + 1) % m; break;
+      case '2': k = (k + 1) % m; break;
+    }
+  }
+}</code></pre>
+
+        <h3>3. Oportunidades de Melhoria</h3>
+        <ul>
+          <li><strong>Resolução do Caso $m$ Par ($m \ge 4$):</strong> Substituir predicados binários de borda por predicados de paridade de coordenadas ou perturbações em fibras consecutivas para quebrar os subciclos de tamanho $m^3/2$.</li>
+          <li><strong>Restauração de Simetria:</strong> Explorar regras equivariantes sob rotação de coordenadas para reduzir a necessidade de três demonstrações separadas.</li>
+          <li><strong>Ranking/Unranking $O(1)$:</strong> Derivar fórmulas fechadas $f_c(t) \mapsto (i, j, k)$ sem precisar simular passo a passo.</li>
+          <li><strong>Completude Editorial no Apêndice:</strong> Incluir a prova explícita do terceiro ciclo ($c = 2$), deixada incompleta no apêndice original.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- TAB 3: SIMETRIA C3 VS C2 -->
+    <section id="tab-simetria" class="tab-panel">
+      <article class="prose-card">
+        <h2>Expansão do Espaço de Busca: Simetria Cíclica ($C_3$) vs. Simetria Parcial ($C_2$)</h2>
+        <p>
+          Para que os três ciclos $c \in \{0, 1, 2\}$ fossem imagens rotacionadas um do outro sob $R(i, j, k) = (j, k, i)$, precisaríamos satisfazer simultaneamente:
+        </p>
+        $$d_1(i, j, k) = (d_0(j, k, i) + 1) \bmod 3, \qquad d_2(i, j, k) = (d_0(k, i, j) + 2) \bmod 3$$
+
+        <h3>Por que a Simetria Cíclica Completa ($C_3$) Sofre Obstrução Topológica?</h3>
+        <div class="callout warning">
+          <strong>Descoberta Crítica:</strong> Como Knuth provou na página 4, <strong>nenhuma</strong> das 760 decomposições "Claude-like" é invariante sob todas as três rotações cíclicas $\{ijk, jki, kij\}$.
+        </div>
+        <ul>
+          <li><strong>Pontos Fixos na Diagonal $(x, x, x)$:</strong> Na diagonal principal (e especialmente quando $3 \mid m$, onde há três pontos fixos $(0,0,0)$, $(m/3, m/3, m/3)$ e $(2m/3, 2m/3, 2m/3)$ na fibra $s = 0$), a única permutação estritamente equivariante sob $R$ é $\sigma = (0, 1, 2)$.</li>
+          <li><strong>Colisões em Órbitas de Tamanho 3:</strong> Forçar $\sigma(i,j,k) \in S_3$ junto com equivariância completa super-restringe as transições no hiperplano $s = m - 1$, fazendo com que regras locais se fragmentem em múltiplos subciclos disjuntos e parem antes de atingir $m^3$ passos (como observado na tentativa ingênua).</li>
+        </ul>
+
+        <h3>Solução Ótima de Simetria: Invariância Parcial ($C_2$)</h3>
+        <p>
+          O máximo de simetria alcançável dentro da classe de regras locais generalizáveis para todo $m$ ímpar é a <strong>simetria de rotação única</strong> ($ijk \mapsto jki$), onde Knuth identificou exatamente <strong>136 soluções</strong>:
+        </p>
+        <ul>
+          <li>Dois ciclos ($c = 0$ e $c = 1$) tornam-se imagens rotacionadas um do outro, reduzindo a complexidade da prova pela metade.</li>
+          <li>O terceiro ciclo ($c = 2$) absorve o complemento único que garante $\sigma(i, j, k) \in S_3$ em todos os $m^3$ vértices.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- TAB 4: CASO PAR & REVISÃO -->
+    <section id="tab-paridade" class="tab-panel">
+      <article class="prose-card">
+        <h2>Revisão Técnica: Por que o Caso Par Exige Quebra de Fase e Como foi Resolvido no Simulador</h2>
+        <p>
+          Quando $m$ é par ($m = 4, 6, 8, \dots$), qualquer regra puramente uniforme por fibra enfrenta uma obstrução aritmética: ao percorrer as $m$ fibras cíclicas $s = 0 \to 1 \to \dots \to m-1 \to 0$, o deslocamento acumulado nas coordenadas $(i, j)$ ganha um fator $2 \pmod m$. Como $\gcd(2, m) = 2$, o subgrupo gerado visita apenas metade das classes de paridade antes de fechar um ciclo prematuro.
+        </p>
+
+        <h3>Arquitetura do Motor de Simulação Corrigido</h3>
+        <ul>
+          <li><strong>Para $m$ Ímpar ($m = 3, 5, 7$):</strong> Usa a regra de Knuth / Claude, que gera 3 ciclos hamiltonianos de comprimento $27$, $125$ e $343$.</li>
+          <li><strong>Para $m$ Par ($m = 4, 6$):</strong> Não há regra local conhecida no simulador. Usa tabelas fixas, uma permutação por vértice, encontradas offline por busca com trocas em cadeias de Kempe (que preservam grau de entrada e saída $1$ por ciclo). A busca precisa partir de decomposições de paridade diferente da regra de Knuth: as trocas de Kempe preservam a paridade do número total de ciclos, e a regra de Knuth fica na classe ímpar. As tabelas dão 3 ciclos de $64$ (para $m=4$) e $216$ (para $m=6$) vértices; <code>test.js</code> verifica isso. O navegador apenas consulta a tabela, sem busca.</li>
+          <li><strong>Auditor em Tempo Real:</strong> O painel lateral e os dois gráficos de validação medem diretamente a sequência gerada passo a passo, confirmando cobertura de $3m^3$ arcos e comprimento $m^3$ por ciclo.</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Exportado como aplicação web autônoma · Baseado em <em>"Claude's Cycles"</em> de Donald E. Knuth (Stanford CS, 2026).</p>
+    </div>
+  </footer>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
