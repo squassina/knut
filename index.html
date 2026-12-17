@@ -23,7 +23,8 @@
         exploração de simetrias ($C_3$ vs. $C_2$), obstruções de paridade e simulador auditado em tempo real.
       </p>
       <nav class="nav-tabs" role="tablist">
-        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="simulador">Simulador &amp; Gráficos</button>
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="intro">Comece Aqui</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="simulador">Simulador &amp; Gráficos</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="analise">1. Análise &amp; Validação</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="simetria">2. Simetria C₃ vs. C₂</button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="paridade">3. Caso Par &amp; Revisão</button>
@@ -32,8 +33,49 @@
   </header>
 
   <main class="container">
+    <!-- TAB 0: COMECE AQUI -->
+    <section id="tab-intro" class="tab-panel active">
+      <article class="prose-card">
+        <h2>Do que trata este documento, sem jargão</h2>
+        <p>
+          Pense num prédio em forma de cubo com $m$ andares, $m$ corredores e $m$ salas por corredor: $m^3$ salas ao todo.
+          Cada sala tem três portas de mão única: uma leva à sala seguinte no eixo $i$, outra no eixo $j$, outra no eixo $k$.
+          Quem sai pela última sala de uma fileira volta à primeira; o prédio não tem paredes externas.
+        </p>
+        <p>
+          O desafio: pintar cada porta de uma de três cores de modo que, seguindo só as portas de uma cor, você passe por
+          <strong>todas</strong> as salas exatamente uma vez e volte ao ponto de partida. Três roteiros completos, nenhum compartilhando porta.
+          Em linguagem técnica, decompor o grafo em três ciclos hamiltonianos.
+        </p>
+
+        <h3>A história</h3>
+        <p>
+          Donald Knuth deixou esse problema em aberto para um volume futuro de <em>The Art of Computer Programming</em>.
+          Filip Stappers o apresentou ao Claude Opus 4.6 e conduziu a conversa. Após 31 tentativas, o modelo achou uma regra simples
+          que funciona para todo $m$ ímpar: em cada sala, a cor de cada porta depende só de três perguntas, como
+          "a soma das coordenadas é $0$ ou $m-1$?" e "esta coordenada está na borda?".
+          Knuth então provou que a regra está correta e contou 760 regras do mesmo tipo.
+        </p>
+
+        <h3>Onde a regra falha</h3>
+        <p>
+          Com $m$ par, a mesma regra fecha os roteiros cedo demais: eles voltam ao início antes de visitar todas as salas.
+          O motivo é aritmético: a cada volta, o roteiro avança 2 posições, e com $m$ par isso só alcança metade das salas.
+          Para $m = 4$ e $m = 6$, este app usa soluções encontradas por busca em computador, não uma regra geral.
+        </p>
+
+        <h3>Como usar as abas</h3>
+        <ul>
+          <li><strong>Simulador &amp; Gráficos:</strong> escolha $m$ e veja os três roteiros percorrerem o cubo, com auditoria de cada passo.</li>
+          <li><strong>1. Análise &amp; Validação:</strong> o artigo em detalhe e por que a prova está correta.</li>
+          <li><strong>2. Simetria C₃ vs. C₂:</strong> por que os três roteiros não podem ser cópias giradas um do outro.</li>
+          <li><strong>3. Caso Par &amp; Revisão:</strong> o obstáculo dos valores pares e como o simulador o contorna.</li>
+        </ul>
+      </article>
+    </section>
+
     <!-- TAB 1: SIMULADOR INTERATIVO -->
-    <section id="tab-simulador" class="tab-panel active">
+    <section id="tab-simulador" class="tab-panel">
       <div class="sim-layout">
         <aside class="controls-card">
           <h2>Controles da Simulação</h2>
