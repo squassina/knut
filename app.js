@@ -7,7 +7,7 @@ const CYCLE_COLORS = ["#38bdf8", "#10b981", "#f59e0b"];
 const state = {
   m: 4,
   rule: "validated",
-  cycleFilter: "all",
+  visible: [true, true, true],
   step: 64,
   playing: false,
   animTimer: null,
@@ -59,13 +59,44 @@ function updateAuditPanel() {
 
   const list = document.getElementById("audit-list");
   list.innerHTML = `
-    <li><span>Ciclo 0 (Azul):</span><strong>${d.cycleLengths[0]} / ${d.total}</strong></li>
-    <li><span>Ciclo 1 (Esmeralda):</span><strong>${d.cycleLengths[1]} / ${d.total}</strong></li>
-    <li><span>Ciclo 2 (Âmbar):</span><strong>${d.cycleLengths[2]} / ${d.total}</strong></li>
+    <li data-cycle="0" role="button" tabindex="0" title="Clique para ligar/desligar"><span>Ciclo 0 (Azul):</span><strong>${d.cycleLengths[0]} / ${d.total}</strong></li>
+    <li data-cycle="1" role="button" tabindex="0" title="Clique para ligar/desligar"><span>Ciclo 1 (Esmeralda):</span><strong>${d.cycleLengths[1]} / ${d.total}</strong></li>
+    <li data-cycle="2" role="button" tabindex="0" title="Clique para ligar/desligar"><span>Ciclo 2 (Âmbar):</span><strong>${d.cycleLengths[2]} / ${d.total}</strong></li>
     <li><span>Cobertura de Arcos:</span><strong>${d.usedArcCount} / ${d.totalArcs}</strong></li>
     <li><span>Paridade de m:</span><strong>${d.m % 2 === 0 ? "Par (2 | m)" : "Ímpar (gcd(2,m)=1)"}</strong></li>
   `;
+  syncCycleToggles();
 }
+
+// Liga/desliga ciclos: lista da auditoria + legenda da projeção ([data-cycle])
+function syncCycleToggles() {
+  document.querySelectorAll("[data-cycle]").forEach(el => {
+    const on = state.visible[el.dataset.cycle];
+    el.classList.toggle("off", !on);
+    el.setAttribute("aria-pressed", String(on));
+  });
+  const shown = [0, 1, 2].filter(c => state.visible[c]);
+  selectCycle.value = shown.length === 3 ? "all" : shown.length === 1 ? String(shown[0]) : "custom";
+}
+
+function toggleCycle(el) {
+  const c = el.dataset.cycle;
+  state.visible[c] = !state.visible[c];
+  syncCycleToggles();
+  renderFiberGraph();
+}
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-cycle]");
+  if (el) toggleCycle(el);
+});
+document.addEventListener("keydown", e => {
+  const el = e.target.closest("[data-cycle]");
+  if (el && (e.key === "Enter" || e.key === " ")) {
+    e.preventDefault();
+    toggleCycle(el);
+  }
+});
 
 function renderFiberGraph() {
   const ctx = fiberCanvas.getContext("2d");
@@ -114,13 +145,14 @@ function renderFiberGraph() {
   }
 
   // Desenha arcos até o passo state.step
-  const activeCycles = state.cycleFilter === "all" ? [0, 1, 2] : [Number(state.cycleFilter)];
+  const activeCycles = [0, 1, 2].filter(c => state.visible[c]);
+  const all = activeCycles.length === 3;
   for (const c of activeCycles) {
     const path = d.cycles[c];
     const limit = Math.min(state.step, path.length);
     ctx.strokeStyle = CYCLE_COLORS[c];
-    ctx.lineWidth = state.cycleFilter === "all" ? 1.35 : 2.1;
-    ctx.globalAlpha = state.cycleFilter === "all" ? 0.65 : 0.9;
+    ctx.lineWidth = all ? 1.35 : 2.1;
+    ctx.globalAlpha = all ? 0.65 : 0.9;
 
     for (let t = 0; t < limit; t++) {
       const edge = path[t];
@@ -273,7 +305,8 @@ selectRule.addEventListener("change", () => {
 });
 
 selectCycle.addEventListener("change", () => {
-  state.cycleFilter = selectCycle.value;
+  state.visible = [0, 1, 2].map(c => selectCycle.value === "all" || selectCycle.value === String(c));
+  syncCycleToggles();
   renderFiberGraph();
 });
 

@@ -317,6 +317,9 @@ input[type="range"] {
 .dot.c1 { background: var(--c1); }
 .dot.c2 { background: var(--c2); }
 
+[data-cycle] { cursor: pointer; user-select: none; }
+[data-cycle].off { opacity: 0.35; text-decoration: line-through; }
+
 canvas {
   width: 100%;
   height: auto;
