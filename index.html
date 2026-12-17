@@ -107,6 +107,7 @@
               <option value="0">Ciclo 0 (c = 0 · Azul)</option>
               <option value="1">Ciclo 1 (c = 1 · Esmeralda)</option>
               <option value="2">Ciclo 2 (c = 2 · Âmbar)</option>
+              <option value="custom" hidden>Personalizado (clique nos ciclos)</option>
             </select>
           </div>
 
@@ -144,9 +145,9 @@
                 <p class="card-sub">Cada coluna representa uma fibra $s \in [0, m-1]$; células representam $(i, j)$ com $k = (s - i - j) \bmod m$.</p>
               </div>
               <div class="legend">
-                <span><i class="dot c0"></i>Ciclo 0</span>
-                <span><i class="dot c1"></i>Ciclo 1</span>
-                <span><i class="dot c2"></i>Ciclo 2</span>
+                <span data-cycle="0" role="button" tabindex="0" title="Clique para ligar/desligar"><i class="dot c0"></i>Ciclo 0</span>
+                <span data-cycle="1" role="button" tabindex="0" title="Clique para ligar/desligar"><i class="dot c1"></i>Ciclo 1</span>
+                <span data-cycle="2" role="button" tabindex="0" title="Clique para ligar/desligar"><i class="dot c2"></i>Ciclo 2</span>
               </div>
             </div>
             <canvas id="fiber-canvas" width="840" height="440"></canvas>
