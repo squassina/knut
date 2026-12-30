@@ -1,15 +1,31 @@
-# Claude's Cycles — WebApp Interativa
+# Claude's Cycles, interactive
 
-Aplicação web estática autônoma contendo a análise completa do artigo **"Claude's Cycles"** de Donald E. Knuth (Stanford CS, 2026), a discussão sobre simetrias ($C_3$ vs. $C_2$) e obstruções de paridade, além do simulador interativo e gráficos de validação.
+[Português](README.pt-BR.md)
 
-## Conteúdo do Pacote
-- `index.html`: Estrutura semântica com abas de navegação (Simulador & Gráficos, Análise & Validação, Simetria C3 vs. C2, Caso Par & Revisão) e renderização matemática via MathJax.
-- `styles.css`: Estilização responsiva em tema escuro técnico.
-- `engine.js`: Motor matemático em JavaScript puro (sem DOM) para o dígrafo de Cayley sobre $\mathbb{Z}_m^3$: regras de roteamento, tabelas verificadas para $m$ par e auditor de ciclos hamiltonianos.
-- `app.js`: Interface: projeção em camadas de fibras $s = (i+j+k) \bmod m$ e dois gráficos comparativos em Canvas 2D.
-- `test.js`: Verifica que a regra validada gera 3 ciclos hamiltonianos disjuntos em arcos para $m = 3..7$. Rode com `node test.js`.
-- `k2.c`: Busca offline (C) que gerou as tabelas de $m$ par, limitada a $m \le 8$. Instruções de uso no comentário do topo do arquivo.
-- `k2.rs`: A mesma busca em Rust, sem limite de $m$. Com a mesma semente, gera a mesma tabela que `k2.c`. Compile com `rustc -O k2.rs`.
+A static web page about "Claude's Cycles", Donald Knuth's 2026 note on splitting a directed graph into three Hamiltonian cycles. You can choose the size `m`, see the cycles drawn layer by layer and check that the rule works.
 
-## Como Executar
-Basta abrir o arquivo `index.html` diretamente em qualquer navegador moderno (ou servir a pasta via `python3 -m http.server 8000`).
+The graph has `m³` vertices `(i, j, k)`. Each vertex has three arrows, and each arrow adds 1 to one coordinate, modulo `m`. The question is whether all the arrows can be split into three cycles that each visit every vertex once.
+
+## Run it
+
+Open `index.html` in a browser, or serve the folder with `python3 -m http.server 8000`. The page loads MathJax from a CDN to draw the formulas.
+
+## Check it
+
+```bash
+node test.js
+```
+
+The test confirms three separate Hamiltonian cycles for `m` from 3 to 7. It also confirms that the rule for odd `m` fails when `m` is even. It is a check of those sizes, not a proof for every `m`.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `engine.js` | The graph, the routing rules, the tables for even `m` and the cycle check. No page code |
+| `app.js` | The page: layer view and two comparison charts |
+| `test.js` | The check above |
+| `k2.c` | The offline search in C that found the tables for even `m`, up to `m = 8` |
+| `k2.rs` | The same search in Rust, with no limit on `m` |
+
+The page itself is in Portuguese.
